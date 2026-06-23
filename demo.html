@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IDM Template Studio — Démo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBFAF7;
+    --ink:#1B1F24;
+    --teal:#0B4D4C;
+    --teal-soft:#0E5C5B;
+    --coral:#E8552D;
+    --slate:#6B7280;
+    --line:#E4E1D8;
+    --panel:#FFFFFF;
+    --chip:#EAF3F2;
+    --chip-border:#9FC6C2;
+    --shadow:0 1px 2px rgba(27,31,36,.06),0 8px 28px rgba(27,31,36,.08);
+    --r:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:Inter,system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(14,92,91,.10), transparent 60%),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  code,.mono{font-family:"IBM Plex Mono",monospace}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 64px}
+
+  /* header */
+  .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+  .mark{
+    width:38px;height:38px;border-radius:9px;flex:none;
+    background:linear-gradient(145deg,var(--teal-soft),var(--teal));
+    display:grid;place-items:center;color:#fff;font-family:"Space Grotesk";font-weight:700;
+    box-shadow:var(--shadow);
+  }
+  .brand h1{font-family:"Space Grotesk";font-size:18px;margin:0;letter-spacing:-.2px}
+  .brand p{margin:1px 0 0;font-size:12.5px;color:var(--slate)}
+  .tag{
+    margin-left:auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--teal);border:1px solid var(--chip-border);background:var(--chip);
+    padding:5px 10px;border-radius:999px;font-weight:600;
+  }
+
+  .lead{max-width:720px;margin:0 0 22px}
+  .lead .eyebrow{font-family:"IBM Plex Mono";font-size:12px;color:var(--coral);letter-spacing:.06em}
+  .lead h2{font-family:"Space Grotesk";font-weight:700;font-size:clamp(24px,4vw,34px);line-height:1.1;margin:6px 0 10px;letter-spacing:-.5px}
+  .lead p{margin:0;color:#3b424b;font-size:15px;line-height:1.55}
+
+  /* app shell mimicking a Word task pane next to the document */
+  .studio{
+    display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start;
+    border:1px solid var(--line);border-radius:16px;background:var(--panel);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  @media(max-width:880px){.studio{grid-template-columns:1fr}}
+
+  /* left = data pane */
+  .pane{border-right:1px solid var(--line);min-height:520px;background:#FCFCFB}
+  @media(max-width:880px){.pane{border-right:0;border-bottom:1px solid var(--line)}}
+  .pane-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .pane-h .dot{width:8px;height:8px;border-radius:50%;background:var(--coral)}
+  .pane-h strong{font-family:"Space Grotesk";font-size:13px}
+  .pane-h span{font-size:11.5px;color:var(--slate);margin-left:auto}
+  .hint{padding:10px 16px;font-size:11.5px;color:var(--slate);border-bottom:1px dashed var(--line)}
+
+  .tree{list-style:none;margin:0;padding:8px 8px 16px;font-size:13px}
+  .tree li{margin:0}
+  .branch{padding:4px 8px;color:var(--slate);font-family:"IBM Plex Mono";font-size:11.5px;letter-spacing:.02em}
+  .leaf{
+    display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+    border:1px solid transparent;background:none;cursor:pointer;
+    padding:7px 9px;border-radius:8px;font:inherit;color:var(--ink);transition:.12s;
+  }
+  .leaf:hover{background:var(--chip);border-color:var(--chip-border)}
+  .leaf:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+  .leaf .k{font-weight:500}
+  .leaf .xp{margin-left:auto;font-family:"IBM Plex Mono";font-size:10.5px;color:var(--slate)}
+  .leaf .plus{width:18px;height:18px;border-radius:5px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:13px;line-height:1;flex:none;opacity:0;transition:.12s}
+  .leaf:hover .plus{opacity:1}
+
+  /* right = document + toolbar */
+  .docwrap{padding:16px 18px 22px;min-width:0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+  .grp{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#FCFCFB}
+  .tool{
+    border:0;background:none;cursor:pointer;font:inherit;font-size:12.5px;color:var(--ink);
+    padding:6px 9px;border-radius:7px;display:flex;align-items:center;gap:6px;transition:.12s;
+  }
+  .tool:hover{background:var(--chip)}
+  .tool[aria-pressed="true"]{background:var(--teal);color:#fff}
+  .tool:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+  .glyph{font-family:"IBM Plex Mono";font-size:12px;opacity:.8}
+  .spacer{flex:1}
+  .btn-gen{
+    margin-left:auto;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:13px;color:#fff;
+    background:linear-gradient(145deg,var(--coral),#cf451f);padding:9px 16px;border-radius:9px;
+    box-shadow:0 6px 16px rgba(232,85,45,.28);transition:.12s;
+  }
+  .btn-gen:hover{transform:translateY(-1px)}
+  .btn-gen:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  .sheet{
+    border:1px solid var(--line);border-radius:12px;background:#fff;
+    padding:30px clamp(20px,4vw,46px);min-height:430px;position:relative;
+    box-shadow:inset 0 1px 0 #fff,0 1px 0 var(--line);
+  }
+  .sheet .ribbon{position:absolute;top:0;left:0;right:0;height:4px;border-radius:12px 12px 0 0;
+    background:linear-gradient(90deg,var(--teal),var(--teal-soft),var(--coral))}
+  .sheet h3{font-family:"Space Grotesk";font-size:20px;margin:6px 0 2px}
+  .sheet .muted{color:var(--slate);font-size:12.5px;margin:0 0 22px}
+  .row{margin:0 0 14px;line-height:1.7;font-size:14.5px}
+  .label{display:inline-block;min-width:118px;color:var(--slate);font-size:13px}
+
+  /* the content control "chip" — the bound field */
+  .cc{
+    display:inline-flex;align-items:center;gap:6px;vertical-align:baseline;
+    border:1px solid var(--chip-border);background:var(--chip);color:var(--teal);
+    padding:1px 9px;border-radius:7px;font-family:"IBM Plex Mono";font-size:12.5px;
+    position:relative;transition:.15s;cursor:default;
+  }
+  .cc::before{content:"⟨";opacity:.55;margin-right:1px}
+  .cc::after{content:"⟩";opacity:.55;margin-left:1px}
+  .cc.value{background:#fff;border-style:dashed;color:var(--ink);font-family:Inter}
+  .cc.value::before,.cc.value::after{content:""}
+  .cc.flash{animation:flash .9s ease}
+  @keyframes flash{0%{background:var(--coral);color:#fff;border-color:var(--coral)}100%{}}
+  .cc .x{cursor:pointer;opacity:.4;font-family:Inter}
+  .cc .x:hover{opacity:1;color:var(--coral)}
+
+  .repeat{border-left:3px solid var(--chip-border);padding:8px 0 8px 14px;margin:12px 0;background:linear-gradient(90deg,rgba(14,92,91,.04),transparent)}
+  .repeat .rt{font-family:"IBM Plex Mono";font-size:10.5px;color:var(--teal);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+
+  .empty{color:var(--slate);font-size:13.5px;border:1px dashed var(--line);border-radius:10px;padding:20px;text-align:center}
+
+  /* generated preview drawer */
+  .drawer{margin-top:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none}
+  .drawer.open{display:block;animation:rise .25s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .drawer-h{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--teal);color:#fff;font-size:12.5px}
+  .drawer-h .pdf{font-family:"Space Grotesk";font-weight:700;background:rgba(255,255,255,.16);padding:2px 8px;border-radius:6px;font-size:11px;letter-spacing:.06em}
+  .drawer-h .close{margin-left:auto;cursor:pointer;background:none;border:0;color:#fff;font-size:18px;line-height:1;opacity:.8}
+  .drawer-h .close:hover{opacity:1}
+  .pdfpage{background:#fff;padding:30px clamp(18px,4vw,40px);font-size:14px;line-height:1.7}
+  .pdfpage .ph{font-family:"Space Grotesk";font-size:18px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin:0 0 16px;display:flex;justify-content:space-between;align-items:baseline}
+  .pdfpage .ph small{font-family:"IBM Plex Mono";font-size:11px;color:var(--slate)}
+  .pdfpage table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+  .pdfpage th,.pdfpage td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .pdfpage th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--slate)}
+  .pdfpage .tot{text-align:right;font-family:"Space Grotesk";font-weight:700;font-size:16px;margin-top:14px}
+
+  .foot{margin-top:18px;font-size:12px;color:var(--slate);text-align:center}
+  .foot a{color:var(--teal)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--slate);margin-top:12px}
+  .legend b{font-weight:600;color:var(--ink)}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="mark">IS</div>
+    <div class="brand">
+      <h1>IDM Template Studio</h1>
+      <p>Office Web Add-in · démo de concept</p>
+    </div>
+    <div class="tag">Proof of concept</div>
+  </div>
+
+  <div class="lead">
+    <div class="eyebrow">// preuve de faisabilité</div>
+    <h2>Lier des données à un document, sans VSTO.</h2>
+    <p>Cette maquette reproduit le geste central de l'add-in : choisir un champ de données,
+      le <b>lier</b> à une zone du document via une expression XPath, basculer l'affichage
+      entre balises et valeurs, puis <b>générer</b> un aperçu. Tout tourne ici en HTML/JS —
+      exactement ce qu'un Office Web Add-in exécute dans Word.</p>
+  </div>
+
+  <div class="studio">
+    <!-- DATA PANE -->
+    <aside class="pane" aria-label="Données">
+      <div class="pane-h"><span class="dot"></span><strong>Données</strong><span id="src">facture-demo.xml</span></div>
+      <div class="hint">Clique un champ pour l'insérer dans le document à l'emplacement actif.</div>
+      <ul class="tree" id="tree"></ul>
+    </aside>
+
+    <!-- DOCUMENT -->
+    <section class="docwrap" aria-label="Document">
+      <div class="toolbar">
+        <div class="grp" role="group" aria-label="Insérer">
+          <button class="tool" data-insert="PlainText"><span class="glyph">T</span>Texte</button>
+          <button class="tool" data-insert="Picture"><span class="glyph">▦</span>Image</button>
+          <button class="tool" data-insert="Repeating"><span class="glyph">⤿</span>Répétition</button>
+        </div>
+        <div class="grp" role="group" aria-label="Aperçu">
+          <button class="tool" data-mode="tags" aria-pressed="true">Balises</button>
+          <button class="tool" data-mode="labels" aria-pressed="false">Libellés</button>
+          <button class="tool" data-mode="values" aria-pressed="false">Valeurs</button>
+        </div>
+        <button class="btn-gen" id="gen">Générer le PDF</button>
+      </div>
+
+      <div class="sheet" id="sheet">
+        <div class="ribbon"></div>
+        <h3>Facture</h3>
+        <p class="muted">Modèle — les zones liées affichent <span class="mono">⟨xpath⟩</span>, un libellé, ou la valeur d'exemple selon le mode d'aperçu.</p>
+
+        <div class="row"><span class="label">Client</span><span class="slot" data-slot="client"></span></div>
+        <div class="row"><span class="label">N° de facture</span><span class="slot" data-slot="number"></span></div>
+        <div class="row"><span class="label">Date</span><span class="slot" data-slot="date"></span></div>
+
+        <div class="repeat">
+          <div class="rt">Section répétitive · ⟨/invoice/lines/line⟩</div>
+          <div class="row" style="margin:0"><span class="label">Ligne</span><span class="slot" data-slot="line"></span></div>
+        </div>
+
+        <div class="row"><span class="label">Total</span><span class="slot" data-slot="total"></span></div>
+
+        <p class="empty" id="empty">Aucun champ lié pour l'instant. Choisis un champ à gauche, puis clique une zone du document (ou un bouton d'insertion).</p>
+      </div>
+
+      <!-- GENERATED PREVIEW -->
+      <div class="drawer" id="drawer">
+        <div class="drawer-h"><span class="pdf">PDF</span> Aperçu généré · <span class="mono" id="endpoint">api/distribution/v1/retrieve/multipart</span><button class="close" id="close" aria-label="Fermer l'aperçu">×</button></div>
+        <div class="pdfpage" id="pdfpage"></div>
+      </div>
+
+      <div class="legend">
+        <span><b>⟨ ⟩</b> zone liée (content control)</span>
+        <span><b>┃</b> section répétitive</span>
+        <span><b>Générer</b> envoie modèle + données → rendu serveur</span>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot">Maquette de démonstration — réimplémentation propre parlant aux API Infor IDM. Ne contient aucun binaire ni code propriétaire Infor. · <a href="./index.html">Retour à la doc</a></p>
+</div>
+
+<script>
+(function(){
+  // sample data with xpath + label + demo value
+  var DATA = {
+    "Facture":[
+      {k:"Client",xp:"/invoice/customer/name",label:"Nom du client",val:"SANIMARC inc.",slot:"client"},
+      {k:"N° facture",xp:"/invoice/number",label:"N° de facture",val:"INV-2026-0473",slot:"number"},
+      {k:"Date",xp:"/invoice/date",label:"Date d'émission",val:"2026-06-23",slot:"date"},
+      {k:"Total",xp:"/invoice/total",label:"Total TTC",val:"4 812,50 $",slot:"total"}
+    ],
+    "Lignes (répétition)":[
+      {k:"Désignation",xp:"line/desc",label:"Désignation",val:"Tuyau PVC 100mm",slot:"line"},
+      {k:"Quantité",xp:"line/qty",label:"Qté",val:"24",slot:"line"},
+      {k:"Prix",xp:"line/price",label:"Prix unitaire",val:"38,90 $",slot:"line"}
+    ]
+  };
+  var LINES = [
+    {desc:"Tuyau PVC 100mm",qty:24,price:38.90},
+    {desc:"Coude 90° PVC",qty:60,price:4.25},
+    {desc:"Colle PVC 500ml",qty:8,price:19.50}
+  ];
+
+  var mode = "tags";
+  var pending = null;           // field chosen from the tree, waiting for a slot
+  var bound = {};               // slot -> field
+
+  var tree = document.getElementById("tree");
+  var slots = {};
+  document.querySelectorAll(".slot").forEach(function(s){ slots[s.dataset.slot]=s; });
+
+  // build tree
+  Object.keys(DATA).forEach(function(branch){
+    var li=document.createElement("li");
+    var b=document.createElement("div"); b.className="branch"; b.textContent="▸ "+branch; li.appendChild(b);
+    DATA[branch].forEach(function(f){
+      var btn=document.createElement("button");
+      btn.className="leaf"; btn.type="button";
+      btn.innerHTML='<span class="k">'+f.k+'</span><span class="xp">'+f.xp+'</span><span class="plus">+</span>';
+      btn.addEventListener("click",function(){ choose(f,btn); });
+      var wrap=document.createElement("li"); wrap.appendChild(btn); li.appendChild(wrap);
+    });
+    tree.appendChild(li);
+  });
+
+  function choose(f,el){
+    pending=f;
+    // direct bind if the field maps to a known slot
+    if(f.slot && slots[f.slot]){ bind(f.slot,f); pending=null; }
+    el.animate([{background:"#E8552D"},{background:"transparent"}],{duration:600});
+  }
+
+  function bind(slot,f){
+    bound[slot]=f;
+    render();
+    var cc=slots[slot].querySelector(".cc");
+    if(cc){ cc.classList.add("flash"); setTimeout(function(){cc.classList.remove("flash");},900); }
+  }
+
+  function chip(f){
+    var text = mode==="tags" ? f.xp : mode==="labels" ? f.label : f.val;
+    var cls = mode==="values" ? "cc value":"cc";
+    return '<span class="'+cls+'" data-slot="'+f.slot+'">'+text+'<span class="x" title="Délier">×</span></span>';
+  }
+
+  function render(){
+    var any=false;
+    Object.keys(slots).forEach(function(s){
+      if(bound[s]){ slots[s].innerHTML=chip(bound[s]); any=true; }
+      else slots[s].innerHTML='<span style="color:#9aa0a6;font-size:13px">— vide —</span>';
+    });
+    document.getElementById("empty").style.display = any ? "none":"block";
+    // wire unbind
+    document.querySelectorAll(".cc .x").forEach(function(x){
+      x.addEventListener("click",function(e){
+        e.stopPropagation();
+        var s=x.closest(".cc").dataset.slot; delete bound[s]; render();
+      });
+    });
+  }
+
+  // clicking a slot binds the pending field
+  Object.keys(slots).forEach(function(s){
+    slots[s].addEventListener("click",function(){
+      if(pending){ bind(s,pending); pending=null; }
+    });
+  });
+
+  // preview mode toggle
+  document.querySelectorAll("[data-mode]").forEach(function(b){
+    b.addEventListener("click",function(){
+      mode=b.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach(function(o){o.setAttribute("aria-pressed", o===b ? "true":"false");});
+      render();
+    });
+  });
+
+  // insert buttons: pick a sensible field for the type
+  document.querySelectorAll("[data-insert]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=b.dataset.insert;
+      if(t==="Repeating"){ bind("line", DATA["Lignes (répétition)"][0]); return; }
+      // otherwise arm the next unbound textual field
+      var order=["client","number","date","total"];
+      var free=order.filter(function(s){return !bound[s];});
+      if(free.length){ var f=DATA["Facture"].find(function(x){return x.slot===free[0];}); bind(free[0],f); }
+    });
+  });
+
+  // generate -> build a "PDF" from bound values
+  var drawer=document.getElementById("drawer");
+  document.getElementById("gen").addEventListener("click",function(){
+    var get=function(s,fb){ return bound[s] ? bound[s].val : (fb||"—"); };
+    var rows=LINES.map(function(l){
+      return "<tr><td>"+l.desc+"</td><td>"+l.qty+"</td><td>"+l.price.toFixed(2)+" $</td><td>"+(l.qty*l.price).toFixed(2)+" $</td></tr>";
+    }).join("");
+    var total=LINES.reduce(function(a,l){return a+l.qty*l.price;},0);
+    document.getElementById("pdfpage").innerHTML =
+      '<div class="ph">Facture <small>'+get("number","INV-…")+'</small></div>'+
+      '<div style="margin-bottom:14px"><b>'+get("client","Client")+'</b><br><span style="color:#6B7280;font-size:12.5px">Date : '+get("date","—")+'</span></div>'+
+      '<table><thead><tr><th>Désignation</th><th>Qté</th><th>P.U.</th><th>Montant</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<div class="tot">Total : '+total.toFixed(2)+' $</div>';
+    drawer.classList.add("open");
+    drawer.scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+  document.getElementById("close").addEventListener("click",function(){drawer.classList.remove("open");});
+
+  render();
+})();
+</script>
+</body>
+</html>
